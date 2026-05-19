@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowList</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   THEMES
+═══════════════════════════════════════════ */
+:root {
+  --bg: #ffffff; --bg2: #f7f7f5; --bg3: #efefec;
+  --border: #e0ddd8; --border2: #d0cdc8;
+  --text: #1a1a1a; --text-dim: #888; --text-muted: #bbb;
+  --accent: #2563eb; --accent-h: #1d4ed8;
+  --accent2: #7c3aed; --accent3: #dc2626;
+  --bullet: #cbd5e1; --bullet-h: #2563eb;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+  --drag-line: #2563eb;
+  --handle-bg: #e5e7eb;
+  --toolbar-text: #444;
+  --selection-bg: #bfdbfe44;
+  --highlight-yellow: #fef08a;
+  --highlight-green: #bbf7d0;
+  --highlight-pink: #fecdd3;
+  --indent: 28px;
+  --font: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius: 6px;
+  --zoom: 1;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1117; --bg2: #161b27; --bg3: #1e2536;
+  --border: #2a3147; --border2: #384060;
+  --text: #e2e8f0; --text-dim: #6b7fa3; --text-muted: #3d4f6e;
+  --accent: #60a5fa; --accent-h: #93c5fd;
+  --accent2: #a78bfa; --accent3: #f87171;
+  --bullet: #2a3a5c; --bullet-h: #60a5fa;
+  --shadow: 0 1px 3px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 20px rgba(0,0,0,.5);
+  --drag-line: #60a5fa;
+  --handle-bg: #2a3147;
+  --toolbar-text: #94a3b8;
+  --selection-bg: #1e40af33;
+}
+
+[data-theme="gold"] {
+  --bg: #fffbf0; --bg2: #fef9e7; --bg3: #fdf3c8;
+  --border: #e8d98a; --border2: #d4c060;
+  --text: #2c2000; --text-dim: #8a7020; --text-muted: #c0a840;
+  --accent: #b45309; --accent-h: #92400e;
+  --accent2: #7c3aed; --accent3: #dc2626;
+  --bullet: #d4b860; --bullet-h: #b45309;
+  --shadow: 0 1px 3px rgba(180,83,9,.1);
+  --shadow-md: 0 4px 16px rgba(180,83,9,.15);
+  --drag-line: #b45309;
+  --handle-bg: #fde68a;
+  --toolbar-text: #78350f;
+  --selection-bg: #fde68a55;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+
+/* ═══ LAYOUT ═══ */
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+#topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px; height: 48px; background: var(--bg2);
+  border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 100;
+}
+#logo { font-weight: 700; font-size: 15px; color: var(--accent); letter-spacing: -.3px; margin-right: 4px; white-space: nowrap; }
+#breadcrumb { display: flex; align-items: center; gap: 3px; flex: 1; font-size: 13px; color: var(--text-dim); overflow: hidden; min-width: 0; }
+.bc-sep { color: var(--border2); }
+.bc-item { cursor: pointer; padding: 2px 5px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.bc-item:hover { color: var(--accent); background: var(--bg3); }
+.bc-item.bc-current { color: var(--text); cursor: default; }
+
+#toolbar { display: flex; gap: 3px; align-items: center; flex-shrink: 0; }
+.tbtn {
+  background: transparent; border: 1px solid transparent; color: var(--toolbar-text);
+  padding: 4px 9px; border-radius: var(--radius); font-size: 12px; cursor: pointer;
+  font-family: var(--font); white-space: nowrap; transition: all .12s; height: 30px;
+  display: flex; align-items: center; gap: 4px;
+}
+.tbtn:hover { background: var(--bg3); border-color: var(--border); color: var(--text); }
+.tbtn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tbtn-icon { font-size: 14px; }
+.sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
+
+#search-wrap { position: relative; }
+#search { background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 4px 10px 4px 30px; border-radius: 20px; font-size: 13px; width: 160px; font-family: var(--font); outline: none; height: 30px; }
+#search:focus { border-color: var(--accent); background: var(--bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+#search-wrap::before { content: '🔍'; position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 11px; pointer-events: none; }
+#search-wrap .search-clear { position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer; color:var(--text-dim); font-size:12px; display:none; }
+#search-wrap .search-clear.show { display:block; }
+
+#zoom-controls { display: flex; align-items: center; gap: 2px; }
+#zoom-val { font-size: 11px; color: var(--text-dim); min-width: 34px; text-align: center; font-family: var(--font-mono); }
+
+/* ═══ FORMAT BAR (floating) ═══ */
+#format-bar {
+  display: none; position: fixed; z-index: 3000;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 4px 6px; gap: 2px; align-items: center;
+  box-shadow: var(--shadow-md);
+}
+#format-bar.show { display: flex; }
+.fbt {
+  background: transparent; border: none; cursor: pointer; color: var(--text-dim);
+  padding: 4px 7px; border-radius: 4px; font-size: 13px; font-family: var(--font);
+  transition: all .1s; min-width: 28px; text-align: center;
+}
+.fbt:hover { background: var(--bg3); color: var(--text); }
+.fbt.h1 { font-size: 11px; font-weight: 700; }
+.fbt.h2 { font-size: 10px; font-weight: 700; }
+.fbt-sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+.hl-btn { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--border2); cursor: pointer; }
+
+/* ═══ MAIN ═══ */
+#main { display: flex; flex: 1; overflow: hidden; }
+#outline-wrap { flex: 1; overflow-y: auto; padding: 32px 48px 120px; max-width: 860px; margin: 0 auto; width: 100%; }
+
+#zoom-title {
+  font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 20px;
+  padding-bottom: 14px; border-bottom: 2px solid var(--border);
+  outline: none; min-height: 36px; letter-spacing: -.5px;
+}
+#zoom-title:empty::before { content: attr(data-placeholder); color: var(--text-muted); }
+
+/* ═══ NODES ═══ */
+.node { position: relative; }
+.node.dragging { opacity: .3; pointer-events: none; }
+
+/* drop indicators */
+.node.drop-above > .nrw::before { content:''; display:block; height:3px; background:var(--drag-line); border-radius:3px; margin-bottom:3px; box-shadow:0 0 8px var(--drag-line); }
+.node.drop-below > .nrw::after  { content:''; display:block; height:3px; background:var(--drag-line); border-radius:3px; margin-top:3px; box-shadow:0 0 8px var(--drag-line); }
+.node.drop-child > .nrw > .node-row { background: color-mix(in srgb, var(--accent) 8%, transparent) !important; outline: 2px solid var(--accent); border-radius: var(--radius); }
+
+.nrw { position: relative; }
+.node-row {
+  display: flex; align-items: flex-start; padding: 2px 0; border-radius: var(--radius);
+  transition: background .1s; position: relative;
+}
+.node-row:hover { background: var(--bg2); }
+.node-row.focused-row { background: var(--bg2); }
+
+/* selected node highlight */
+.node.selected > .nrw > .node-row { background: var(--selection-bg) !important; outline: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* ── LEFT GUTTER ── */
+.node-left { display: flex; align-items: flex-start; flex-shrink: 0; padding-top: 2px; }
+
+/* BIG drag handle */
+.drag-handle {
+  width: 24px; height: 26px; display: flex; align-items: center; justify-content: center;
+  cursor: grab; border-radius: 4px; background: transparent;
+  color: var(--text-muted); font-size: 16px; opacity: 0; flex-shrink: 0;
+  transition: opacity .1s, background .1s, color .1s; user-select: none; margin-right: 2px;
+  line-height: 1;
+}
+.node-row:hover .drag-handle { opacity: 1; }
+.drag-handle:hover { background: var(--handle-bg); color: var(--text-dim); }
+.drag-handle:active { cursor: grabbing; }
+
+.collapse-btn {
+  background: none; border: none; cursor: pointer; color: var(--text-muted);
+  font-size: 10px; width: 16px; height: 22px; display: flex; align-items: center; justify-content: center;
+  border-radius: 3px; flex-shrink: 0; transition: color .1s, transform .15s; opacity: 0; padding: 0;
+}
+.collapse-btn.visible, .node-row:hover .collapse-btn { opacity: 1; }
+.collapse-btn:hover { color: var(--accent); }
+.collapse-btn.collapsed { transform: rotate(-90deg); }
+
+.bullet {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--bullet);
+  flex-shrink: 0; margin-top: 8px; cursor: pointer; transition: all .15s;
+  margin-left: 2px; margin-right: 6px; border: 1.5px solid transparent;
+}
+.node-row:hover .bullet { background: var(--bullet-h); border-color: var(--bullet-h); }
+
+/* ── CONTENT ── */
+.content-area { flex: 1; min-width: 0; }
+
+.node-text {
+  outline: none; min-height: 24px; line-height: 1.65;
+  word-break: break-word;
+  font-size: calc(15px * var(--zoom)); color: var(--text);
+  caret-color: var(--accent); user-select: text;
+  white-space: pre-wrap;
+}
+.node-text:empty::before { content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; font-weight: 400; }
+
+/* rich text inside node-text */
+.node-text b, .node-text strong { font-weight: 700; }
+.node-text i, .node-text em { font-style: italic; }
+.node-text h1 { font-size: calc(22px * var(--zoom)); font-weight: 700; line-height: 1.3; }
+.node-text h2 { font-size: calc(18px * var(--zoom)); font-weight: 600; line-height: 1.4; }
+.node-text mark.hl-y { background: var(--highlight-yellow); border-radius: 2px; padding: 0 1px; }
+.node-text mark.hl-g { background: var(--highlight-green); border-radius: 2px; padding: 0 1px; }
+.node-text mark.hl-p { background: var(--highlight-pink); border-radius: 2px; padding: 0 1px; }
+.node-text a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+.note-text {
+  font-size: calc(12.5px * var(--zoom)); color: var(--text-dim); font-style: italic;
+  outline: none; min-height: 18px; margin-top: 1px; user-select: text;
+  white-space: pre-wrap;
+}
+.note-text:empty::before { content: 'Add note…'; color: var(--text-muted); pointer-events: none; }
+
+/* ── INLINE ACTIONS ── */
+.node-actions {
+  display: flex; align-items: center; gap: 1px; padding-top: 3px;
+  opacity: 0; transition: opacity .1s; flex-shrink: 0; padding-right: 2px; padding-left: 4px;
+}
+.node-row:hover .node-actions { opacity: 1; }
+.act-btn {
+  background: none; border: none; cursor: pointer; color: var(--text-muted);
+  font-size: 14px; width: 26px; height: 24px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; transition: all .1s; flex-shrink: 0;
+}
+.act-btn:hover { background: var(--bg3); }
+.act-btn.add-s:hover { color: var(--accent); }
+.act-btn.add-c:hover { color: var(--accent2); }
+.act-btn.del:hover { color: var(--accent3); background: color-mix(in srgb, var(--accent3) 10%, transparent); }
+
+/* ── CHILDREN ── */
+.children { padding-left: var(--indent); }
+.children.collapsed { display: none; }
+
+/* ── EMBEDS ── */
+.embed-wrap { margin: 6px 0 4px; }
+.embed-yt { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); max-width: 580px; }
+.embed-yt iframe { display: block; width: 100%; border: none; }
+.embed-img { max-width: 100%; max-height: 380px; border-radius: 8px; display: block; border: 1px solid var(--border); cursor: zoom-in; }
+.embed-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-size: 13px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); padding-bottom: 1px; }
+.embed-link:hover { opacity: .8; }
+
+/* ── COMPLETE ── */
+.node-complete > .nrw > .node-row .node-text { text-decoration: line-through; color: var(--text-dim); }
+
+/* ── SEARCH ── */
+.search-highlight { background: #fde047; border-radius: 2px; color: #000; }
+.node.search-hidden { display: none; }
+
+/* ═══ MODALS ═══ */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; min-width: 440px; max-width: 620px; width: 92%;
+  box-shadow: var(--shadow-md); max-height: 90vh; overflow-y: auto;
+}
+.modal h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 18px; }
+.modal label { font-size: 12px; color: var(--text-dim); margin-bottom: 5px; display: block; font-weight: 500; }
+.modal .field { margin-bottom: 16px; }
+.modal textarea, .modal input[type=text], .modal select {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+  padding: 9px 11px; border-radius: var(--radius); font-family: var(--font); font-size: 13px; outline: none; resize: vertical;
+}
+.modal textarea:focus, .modal input[type=text]:focus, .modal select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+.modal textarea { min-height: 180px; font-family: var(--font-mono); font-size: 12px; }
+.modal-row { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+.mbtn { padding: 8px 18px; border-radius: var(--radius); border: 1px solid var(--border); font-family: var(--font); font-size: 13px; cursor: pointer; font-weight: 500; transition: all .12s; }
+.mbtn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mbtn.primary:hover { background: var(--accent-h); }
+.mbtn.secondary { background: transparent; color: var(--text-dim); }
+.mbtn.secondary:hover { background: var(--bg3); color: var(--text); }
+.mbtn.danger { background: transparent; color: var(--accent3); border-color: var(--accent3); }
+.tab-row { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.tab { padding: 7px 16px; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text-dim); margin-bottom: -1px; transition: color .1s; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* ═══ SETTINGS MODAL ═══ */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.setting-row { display: flex; flex-direction: column; gap: 5px; }
+.theme-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-swatch {
+  width: 36px; height: 36px; border-radius: 8px; cursor: pointer; border: 2px solid transparent;
+  transition: border-color .15s; display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.theme-swatch.active { border-color: var(--accent); }
+.theme-swatch.light { background: #fff; box-shadow: 0 0 0 1px #ddd; }
+.theme-swatch.dark  { background: #0f1117; box-shadow: 0 0 0 1px #2a3147; }
+.theme-swatch.gold  { background: #fef3c7; box-shadow: 0 0 0 1px #d4c060; }
+.theme-swatch.custom { background: linear-gradient(135deg, #f00, #00f); }
+
+.color-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.color-row input[type=color] { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; padding: 2px; background: var(--bg2); }
+
+.shortcut-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.shortcut-table tr { border-bottom: 1px solid var(--border); }
+.shortcut-table td { padding: 7px 6px; }
+.shortcut-table td:first-child { color: var(--text-dim); width: 140px; }
+.shortcut-table input.sc-input { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; font-family: var(--font-mono); font-size: 12px; width: 110px; color: var(--text); outline: none; }
+.shortcut-table input.sc-input:focus { border-color: var(--accent); }
+
+/* ═══ CTX MENU ═══ */
+#ctx-menu {
+  display: none; position: fixed; z-index: 4000;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 5px; min-width: 200px; box-shadow: var(--shadow-md);
+}
+#ctx-menu.open { display: block; }
+.ctx-item { padding: 7px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--text); }
+.ctx-item:hover { background: var(--bg3); }
+.ctx-item.danger:hover { color: var(--accent3); background: color-mix(in srgb, var(--accent3) 8%, transparent); }
+.ctx-sep { height: 1px; background: var(--border); margin: 4px 0; }
+.ctx-kbd { margin-left: auto; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); background: var(--bg3); padding: 1px 5px; border-radius: 3px; }
+
+/* ═══ DROP END ZONE ═══ */
+#root-drop-zone { height: 40px; border-radius: 6px; border: 2px dashed transparent; transition: all .15s; margin-top: 8px; }
+#root-drop-zone.active { border-color: var(--drag-line); background: color-mix(in srgb, var(--drag-line) 5%, transparent); }
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ═══ STATUS ═══ */
+#status {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: var(--bg); font-size: 12px; padding: 6px 16px;
+  border-radius: 20px; opacity: 0; transition: opacity .25s; pointer-events: none;
+  font-weight: 500; z-index: 5000; white-space: nowrap;
+}
+#status.show { opacity: 1; }
+
+/* ═══ PANELS ═══ */
+#starred-panel, #tag-panel {
+  display: none;
+}
+#starred-panel.open, #tag-panel.open {
+  display: block !important;
+}
+
+/* ═══ HINT BAR ═══ */
+#hint-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 4px 20px; display: flex; gap: 18px; font-size: 11px; color: var(--text-dim); z-index: 50; flex-wrap: wrap;
+}
+.hk { color: var(--accent); font-family: var(--font-mono); margin-right: 3px; font-weight: 500; }
+
+/* ═══ IMAGE VIEWER ═══ */
+#img-viewer { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:5000; align-items:center; justify-content:center; cursor:zoom-out; }
+#img-viewer.open { display:flex; }
+#img-viewer img { max-width:92vw; max-height:92vh; border-radius:10px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+
+/* ═══ MULTI-SELECT DRAG OVERLAY ═══ */
+#select-rect {
+  position: fixed; border: 1.5px solid var(--accent); background: var(--selection-bg);
+  border-radius: 3px; pointer-events: none; z-index: 200; display: none;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div id="logo">⬡ FlowList</div>
+    <div id="breadcrumb"></div>
+    <div id="toolbar">
+      <div id="search-wrap">
+        <input id="search" placeholder="Search… (Ctrl+F)" autocomplete="off" spellcheck="false">
+        <span class="search-clear" id="search-clear">✕</span>
+      </div>
+      <div class="sep"></div>
+      <div id="zoom-controls">
+        <button class="tbtn" id="zoom-out" title="Zoom out (Ctrl -)">A−</button>
+        <span id="zoom-val">100%</span>
+        <button class="tbtn" id="zoom-in" title="Zoom in (Ctrl =)">A+</button>
+      </div>
+      <div class="sep"></div>
+      <button class="tbtn" id="btn-expand-all" title="Toggle all">↕ All</button>
+      <button class="tbtn" id="btn-hide-completed">☑ Hide done</button>
+      <button class="tbtn" id="btn-focus">⊡ Focus</button>
+      <div class="sep"></div>
+      <button class="tbtn" id="btn-starred" title="Starred items">⭐</button>
+      <button class="tbtn" id="btn-tags" title="Browse tags & mentions">#Tags</button>
+
+      <div class="sep"></div>
+      <button class="tbtn" id="btn-import">↑ Import</button>
+      <button class="tbtn" id="btn-export">↓ Export</button>
+      <div class="sep"></div>
+      <button class="tbtn" id="btn-settings">⚙ Settings</button>
+      <a class="tbtn" id="btn-help" href="help.html" target="_blank" title="Help & Documentation" style="text-decoration:none;">❓ Help</a>
+    </div>
+  </div>
+
+  <!-- FLOATING FORMAT BAR -->
+  <div id="format-bar">
+    <button class="fbt h1" data-cmd="h1" title="Heading 1">H1</button>
+    <button class="fbt h2" data-cmd="h2" title="Heading 2">H2</button>
+    <div class="fbt-sep"></div>
+    <button class="fbt" data-cmd="bold" title="Bold"><b>B</b></button>
+    <button class="fbt" data-cmd="italic" title="Italic"><i>I</i></button>
+    <div class="fbt-sep"></div>
+    <div class="hl-btn" style="background:var(--highlight-yellow)" data-cmd="hl-y" title="Yellow highlight"></div>
+    <div class="hl-btn" style="background:var(--highlight-green)" data-cmd="hl-g" title="Green highlight"></div>
+    <div class="hl-btn" style="background:var(--highlight-pink)" data-cmd="hl-p" title="Pink highlight"></div>
+    <div class="fbt-sep"></div>
+    <button class="fbt" data-cmd="link" title="Add link">🔗</button>
+    <button class="fbt" data-cmd="clear" title="Clear formatting">✕</button>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="outline-wrap">
+      <div id="zoom-title" contenteditable="true" data-placeholder="Untitled" spellcheck="true"></div>
+      <div id="outline"></div>
+      <div id="root-drop-zone"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SELECTION RECT -->
+<div id="select-rect"></div>
+
+<!-- ═══ IMPORT MODAL ═══ -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <h3>Import</h3>
+    <div class="tab-row">
+      <div class="tab active" data-tab="opml">OPML</div>
+      <div class="tab" data-tab="txt">Plain Text</div>
+      <div class="tab" data-tab="json">JSON</div>
+    </div>
+    <div class="field">
+      <label>Paste content or choose a file:</label>
+      <textarea id="import-text" placeholder="Each line becomes a node. Indent with spaces for children."></textarea>
+    </div>
+    <input type="file" id="import-file" style="display:none" accept=".opml,.txt,.json,.xml">
+    <div class="modal-row">
+      <button class="mbtn secondary" id="import-file-btn">📁 Choose File</button>
+      <button class="mbtn secondary" onclick="closeModal('modal-import')">Cancel</button>
+      <button class="mbtn primary" id="do-import">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EXPORT MODAL ═══ -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal">
+    <h3>Export</h3>
+    <div class="field">
+      <label>Format:</label>
+      <select id="export-fmt">
+        <option value="opml">OPML (WorkFlowy compatible)</option>
+        <option value="txt">Plain Text (indented)</option>
+        <option value="markdown">Markdown</option>
+        <option value="json">JSON (full backup)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Scope:</label>
+      <select id="export-scope">
+        <option value="current">Current zoom node level</option>
+        <option value="all">Entire document</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Preview:</label>
+      <textarea id="export-preview" readonly style="min-height:160px;"></textarea>
+    </div>
+    <div class="modal-row">
+      <button class="mbtn secondary" onclick="closeModal('modal-export')">Cancel</button>
+      <button class="mbtn secondary" id="export-copy">Copy</button>
+      <button class="mbtn primary" id="export-download">↓ Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EMBED MODAL ═══ -->
+<div class="modal-overlay" id="modal-embed">
+  <div class="modal">
+    <h3>Insert Embed</h3>
+    <div class="tab-row">
+      <div class="tab active" data-tab="url">Link</div>
+      <div class="tab" data-tab="yt">YouTube</div>
+      <div class="tab" data-tab="img">Image</div>
+    </div>
+    <div class="field">
+      <label id="embed-label">URL:</label>
+      <input type="text" id="embed-input" placeholder="https://…">
+    </div>
+    <div class="modal-row">
+      <button class="mbtn secondary" onclick="closeModal('modal-embed')">Cancel</button>
+      <button class="mbtn primary" id="do-embed">Insert</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SETTINGS MODAL ═══ -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal" style="min-width:500px;">
+    <h3>⚙ Settings</h3>
+    <div class="tab-row">
+      <div class="tab active" data-tab="appearance">Appearance</div>
+      <div class="tab" data-tab="shortcuts">Shortcuts</div>
+    </div>
+
+    <!-- APPEARANCE -->
+    <div id="settings-appearance">
+      <div class="field">
+        <label>Theme</label>
+        <div class="theme-swatches">
+          <div class="theme-swatch light active" data-theme="light" title="Light">☀️</div>
+          <div class="theme-swatch dark"  data-theme="dark"  title="Dark">🌙</div>
+          <div class="theme-swatch gold"  data-theme="gold"  title="Golden">✨</div>
+          <div class="theme-swatch custom" data-theme="custom" title="Custom">🎨</div>
+        </div>
+      </div>
+      <div class="field" id="custom-colors" style="display:none;">
+        <label>Custom Colors</label>
+        <div class="color-row">
+          <span style="font-size:12px;color:var(--text-dim)">Background:</span>
+          <input type="color" id="cc-bg" value="#ffffff">
+          <span style="font-size:12px;color:var(--text-dim)">Text:</span>
+          <input type="color" id="cc-text" value="#1a1a1a">
+          <span style="font-size:12px;color:var(--text-dim)">Accent:</span>
+          <input type="color" id="cc-accent" value="#2563eb">
+        </div>
+      </div>
+      <div class="field">
+        <label>Font Size</label>
+        <input type="range" id="font-size-slider" min="12" max="22" value="15" style="width:200px;accent-color:var(--accent)">
+        <span id="font-size-val" style="font-size:12px;color:var(--text-dim);margin-left:8px;">15px</span>
+      </div>
+    </div>
+
+    <!-- SHORTCUTS -->
+    <div id="settings-shortcuts" style="display:none;">
+      <table class="shortcut-table">
+        <tr><td>New sibling</td><td><input class="sc-input" value="Enter" readonly></td></tr>
+        <tr><td>Indent child</td><td><input class="sc-input" value="Tab" readonly></td></tr>
+        <tr><td>Outdent</td><td><input class="sc-input" value="Shift+Tab" readonly></td></tr>
+        <tr><td>Delete empty node</td><td><input class="sc-input" value="Backspace" readonly></td></tr>
+        <tr><td>Move up / down</td><td><input class="sc-input" value="Alt+↑ / Alt+↓" readonly></td></tr>
+        <tr><td>Collapse / expand</td><td><input class="sc-input" value="Ctrl+." readonly></td></tr>
+        <tr><td>Zoom out</td><td><input class="sc-input" value="Escape" readonly></td></tr>
+        <tr><td>Bold</td><td><input class="sc-input" value="Ctrl+B" readonly></td></tr>
+        <tr><td>Italic</td><td><input class="sc-input" value="Ctrl+I" readonly></td></tr>
+        <tr><td>Add link</td><td><input class="sc-input" value="Ctrl+K" readonly></td></tr>
+        <tr><td>Font zoom in/out</td><td><input class="sc-input" value="Ctrl+= / Ctrl+-" readonly></td></tr>
+        <tr><td>Multi-select</td><td><input class="sc-input" value="Drag on canvas" readonly></td></tr>
+        <tr><td>Delete selected</td><td><input class="sc-input" value="Delete key" readonly></td></tr>
+      </table>
+      <div style="margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px;">
+        <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 12px; color: var(--text);">Multi-select Modifiers</h4>
+        <div class="setting-row" style="margin-bottom: 12px; display: flex; flex-direction: row; align-items: center; justify-content: space-between;">
+          <span style="font-size: 12px; color: var(--text-dim);">Individual Toggle:</span>
+          <select id="setting-toggle-mod" style="width: 150px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); padding: 4px; border-radius: 4px;">
+            <option value="ctrl">Ctrl / Cmd</option>
+            <option value="alt">Alt</option>
+            <option value="shift">Shift</option>
+          </select>
+        </div>
+        <div class="setting-row" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between;">
+          <span style="font-size: 12px; color: var(--text-dim);">Sequential Range:</span>
+          <select id="setting-range-mod" style="width: 150px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); padding: 4px; border-radius: 4px;">
+            <option value="shift">Shift</option>
+            <option value="ctrl">Ctrl / Cmd</option>
+            <option value="alt">Alt</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-row">
+      <button class="mbtn secondary" onclick="closeModal('modal-settings')">Close</button>
+      <button class="mbtn primary" id="save-settings">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LINK MODAL ═══ -->
+<div class="modal-overlay" id="modal-link">
+  <div class="modal" style="min-width:360px;">
+    <h3>Add Link</h3>
+    <div class="field">
+      <label>URL</label>
+      <input type="text" id="link-url" placeholder="https://…">
+    </div>
+    <div class="modal-row">
+      <button class="mbtn secondary" onclick="closeModal('modal-link')">Cancel</button>
+      <button class="mbtn primary" id="do-link">Insert</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CTX MENU ═══ -->
+<div id="ctx-menu">
+  <div class="ctx-item" data-action="zoom">🔍 Zoom in</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-action="add-sibling">↵ Add sibling <span class="ctx-kbd">Enter</span></div>
+  <div class="ctx-item" data-action="add-child">⤷ Add child <span class="ctx-kbd">Tab</span></div>
+  <div class="ctx-item" data-action="add-note">✎ Add note</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-action="embed">⊞ Insert embed</div>
+  <div class="ctx-item" data-action="complete">✓ Toggle complete</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" data-action="delete">✕ Delete <span class="ctx-kbd">Del</span></div>
+  <div class="ctx-item danger" data-action="delete-selected">✕ Delete selected</div>
+</div>
+
+
+<!-- STARRED PANEL -->
+<div id="starred-panel" style="display:none;position:fixed;top:48px;right:8px;width:280px;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);z-index:1500;max-height:400px;overflow-y:auto;">
+  <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+    <span>⭐ Starred</span>
+    <span style="cursor:pointer;color:var(--text-dim);font-size:16px;" onclick="document.getElementById('starred-panel').classList.remove('open')">✕</span>
+  </div>
+  <div id="starred-list"></div>
+</div>
+
+<!-- TAG PANEL -->
+<div id="tag-panel" style="display:none;position:fixed;top:48px;right:8px;width:280px;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);z-index:1500;max-height:400px;overflow-y:auto;">
+  <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+    <span>#Tags &amp; @Mentions</span>
+    <span style="cursor:pointer;color:var(--text-dim);font-size:16px;" onclick="document.getElementById('tag-panel').classList.remove('open')">✕</span>
+  </div>
+  <div id="tag-list"></div>
+</div>
+
+<!-- GLOBAL SEARCH MODAL -->
+<div class="modal-overlay" id="modal-gsearch">
+  <div class="modal" style="min-width:520px;">
+    <h3>🔍 Global Search</h3>
+    <div class="field">
+      <input type="text" id="gsearch-input" placeholder="Search all nodes…" autocomplete="off" style="font-size:15px;">
+    </div>
+    <div id="gsearch-results" style="max-height:360px;overflow-y:auto;"></div>
+    <div class="modal-row">
+      <button class="mbtn secondary" onclick="closeModal('modal-gsearch')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- DATE MODAL -->
+<div class="modal-overlay" id="modal-date">
+  <div class="modal" style="min-width:360px;">
+    <h3>📅 Due Date</h3>
+    <div class="field">
+      <label id="date-nodeinfo" style="font-size:14px;color:var(--text);font-weight:500;margin-bottom:10px;display:block;"></label>
+      <label>Due date:</label>
+      <input type="date" id="date-input" style="width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:6px;font-family:var(--font);font-size:13px;outline:none;">
+    </div>
+    <div id="date-created" style="font-size:11px;color:var(--text-muted);"></div>
+    <div id="date-updated" style="font-size:11px;color:var(--text-muted);margin-bottom:4px;"></div>
+    <div class="modal-row">
+      <button class="mbtn danger" id="do-clear-date">Clear</button>
+      <button class="mbtn secondary" onclick="closeModal('modal-date')">Cancel</button>
+      <button class="mbtn primary" id="do-set-date">Set Date</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGE VIEWER -->
+<div id="img-viewer"><img id="img-viewer-img" src="" alt=""></div>
+
+<!-- STATUS -->
+<div id="status"></div>
+
+<!-- HINT BAR -->
+<div id="hint-bar">
+  <span><span class="hk">Enter</span>new sibling</span>
+  <span><span class="hk">Tab / ⇧Tab</span>indent / outdent</span>
+  <span><span class="hk">Alt↑↓</span>move node</span>
+  <span><span class="hk">Ctrl+.</span>collapse/expand</span>
+  <span><span class="hk">Esc</span>zoom out</span>
+  <span><span class="hk">●</span>zoom in</span>
+  <span><span class="hk">Ctrl+B/I/K</span>bold / italic / link</span>
+  <span><span class="hk">Drag canvas</span>multi-select → Del</span>
+</div>
+
+<script src="app.js"></script>
+<script src="features.js"></script>
+</body>
+</html>

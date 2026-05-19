@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowList – Help & Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#fff;--bg2:#f7f7f5;--bg3:#efefec;--border:#e0ddd8;
+  --text:#1a1a1a;--text-dim:#666;--accent:#2563eb;--accent2:#7c3aed;
+  --green:#16a34a;--orange:#ea580c;--red:#dc2626;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:15px;line-height:1.7;}
+a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
+
+/* LAYOUT */
+#layout{display:flex;min-height:100vh;}
+#sidebar{
+  width:260px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+  padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+#content{flex:1;padding:48px 64px 100px;max-width:800px;}
+
+/* SIDEBAR */
+.sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px;}
+.sidebar-logo h1{font-size:18px;font-weight:700;color:var(--accent);}
+.sidebar-logo p{font-size:12px;color:var(--text-dim);margin-top:2px;}
+.sidebar-section{padding:8px 20px 4px;font-size:11px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-top:8px;}
+.sidebar-link{display:block;padding:6px 20px;font-size:13px;color:var(--text-dim);border-radius:0;transition:all .1s;}
+.sidebar-link:hover{color:var(--text);background:var(--bg3);text-decoration:none;}
+.sidebar-link.active{color:var(--accent);font-weight:500;background:color-mix(in srgb,var(--accent) 8%,transparent);}
+
+/* CONTENT */
+h1{font-size:32px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px;}
+h2{font-size:22px;font-weight:700;margin-top:48px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+h3{font-size:16px;font-weight:600;margin-top:28px;margin-bottom:10px;color:var(--text);}
+p{margin-bottom:14px;color:var(--text);}
+.subtitle{font-size:16px;color:var(--text-dim);margin-bottom:32px;}
+
+/* FEATURE CARDS */
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;}
+.feature-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.feature-card .icon{font-size:24px;margin-bottom:8px;}
+.feature-card h4{font-size:14px;font-weight:600;margin-bottom:4px;}
+.feature-card p{font-size:13px;color:var(--text-dim);margin:0;}
+
+/* STEPS */
+.steps{counter-reset:step;list-style:none;margin:16px 0;}
+.steps li{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;counter-increment:step;}
+.steps li::before{content:counter(step);min-width:26px;height:26px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.steps li p{margin:0;color:var(--text);}
+
+/* KEYBOARD TABLE */
+.kbd-table{width:100%;border-collapse:collapse;margin:16px 0;}
+.kbd-table th{text-align:left;padding:8px 12px;font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border);}
+.kbd-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top;}
+.kbd-table tr:last-child td{border-bottom:none;}
+.kbd-table td:first-child{width:200px;}
+kbd{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 7px;font-family:var(--mono);font-size:12px;white-space:nowrap;display:inline-block;margin:1px 2px;}
+
+/* CALLOUTS */
+.callout{border-radius:8px;padding:14px 16px;margin:20px 0;display:flex;gap:12px;}
+.callout.tip{background:#eff6ff;border:1px solid #bfdbfe;}
+.callout.warn{background:#fffbeb;border:1px solid #fde68a;}
+.callout.info{background:#f0fdf4;border:1px solid #bbf7d0;}
+.callout .icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.callout-body{font-size:13px;color:var(--text);}
+.callout-body strong{display:block;margin-bottom:3px;}
+
+/* CODE */
+code{font-family:var(--mono);font-size:13px;background:var(--bg3);padding:1px 6px;border-radius:4px;}
+pre{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.7;margin:16px 0;}
+
+/* CHIP DEMO */
+.demo-chip{display:inline-block;background:color-mix(in srgb,#2563eb 12%,transparent);color:#2563eb;border-radius:4px;padding:0 7px;font-size:13px;font-weight:500;}
+.demo-chip.mention{background:color-mix(in srgb,#7c3aed 12%,transparent);color:#7c3aed;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+<div id="layout">
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <h1>⬡ FlowList</h1>
+    <p>Help & Documentation</p>
+  </div>
+  <span class="sidebar-section">Getting Started</span>
+  <a class="sidebar-link active" href="#overview">What is FlowList?</a>
+  <a class="sidebar-link" href="#quickstart">Quick Start</a>
+  <a class="sidebar-link" href="#basics">Core Editing</a>
+
+  <span class="sidebar-section">Features</span>
+  <a class="sidebar-link" href="#zoom">Zoom & Navigation</a>
+  <a class="sidebar-link" href="#tags">Tags & Mentions</a>
+  <a class="sidebar-link" href="#search">Search (Local + Global)</a>
+  <a class="sidebar-link" href="#formatting">Rich Text Formatting</a>
+  <a class="sidebar-link" href="#embeds">Embeds (YouTube, Image, Link)</a>
+  <a class="sidebar-link" href="#drag">Drag & Drop</a>
+  <a class="sidebar-link" href="#multiselect">Multi-Select</a>
+  <a class="sidebar-link" href="#undo">Undo / Redo</a>
+  <a class="sidebar-link" href="#mirrors">Mirror Nodes</a>
+  <a class="sidebar-link" href="#stars">Stars & Bookmarks</a>
+  <a class="sidebar-link" href="#dates">Date Stamps</a>
+  <a class="sidebar-link" href="#complete">Completed Items</a>
+  <a class="sidebar-link" href="#focus">Focus / Print Mode</a>
+  <a class="sidebar-link" href="#themes">Themes</a>
+  <a class="sidebar-link" href="#import-export">Import / Export</a>
+  <a class="sidebar-link" href="#shortcuts">All Shortcuts</a>
+  <a class="sidebar-link" href="#storage">Data & Storage</a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="content">
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <h1>FlowList Help</h1>
+  <p class="subtitle">A free, offline, local-first outliner — no account, no limits, no ads.</p>
+
+  <div class="feature-grid">
+    <div class="feature-card"><div class="icon">🌳</div><h4>Infinite Outline</h4><p>Nest items as deep as you want. Every node can have children.</p></div>
+    <div class="feature-card"><div class="icon">🔍</div><h4>Zoom Navigation</h4><p>Click any bullet to zoom into that node. Use breadcrumbs to navigate back.</p></div>
+    <div class="feature-card"><div class="icon">#️⃣</div><h4>Tags & Mentions</h4><p>Type <code>#tag</code> or <code>@name</code> anywhere. Autocomplete. Click to filter.</p></div>
+    <div class="feature-card"><div class="icon">↩</div><h4>Undo / Redo</h4><p>Full tree-level undo history. <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Y</kbd>.</p></div>
+    <div class="feature-card"><div class="icon">⭐</div><h4>Stars</h4><p>Bookmark any node. Jump to starred items instantly from the ⭐ panel.</p></div>
+    <div class="feature-card"><div class="icon">📅</div><h4>Due Dates</h4><p>Attach a due date to any node. Overdue items shown in red.</p></div>
+    <div class="feature-card"><div class="icon">⟲</div><h4>Mirror Nodes</h4><p>Place the same node in multiple locations. Changes sync automatically.</p></div>
+    <div class="feature-card"><div class="icon">💾</div><h4>Local Storage</h4><p>Everything saved in Chrome storage. No internet needed. Ever.</p></div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart">
+  <h2>Quick Start</h2>
+  <ol class="steps">
+    <li><p>Click the <strong>⬡ FlowList</strong> icon in your Chrome toolbar.</p></li>
+    <li><p>Click <strong>OPEN FLOWLIST</strong> — the app opens in a new tab.</p></li>
+    <li><p>Click the empty area and start typing your first item.</p></li>
+    <li><p>Press <kbd>Enter</kbd> to add a new item below. Press <kbd>Tab</kbd> to indent it as a child.</p></li>
+    <li><p>Click the <strong>●</strong> bullet to zoom into any item and work inside it.</p></li>
+    <li><p>Everything saves automatically. Close the tab — your data will be there when you return.</p></li>
+  </ol>
+</section>
+
+<!-- BASICS -->
+<section id="basics">
+  <h2>Core Editing</h2>
+  <h3>Creating & editing nodes</h3>
+  <p>Click any node to position your cursor. Just type — the node updates instantly and saves automatically after a short pause.</p>
+
+  <h3>Add sibling (same level)</h3>
+  <p>Press <kbd>Enter</kbd> at the end of any node, or hover the node and click the <strong>+</strong> button on the right.</p>
+
+  <h3>Add child (nested item)</h3>
+  <p>Press <kbd>Tab</kbd> while in a node to indent it under the previous sibling. Or hover and click the <strong>⤷</strong> button.</p>
+
+  <h3>Outdent (promote)</h3>
+  <p>Press <kbd>Shift+Tab</kbd> to move a node up one level.</p>
+
+  <h3>Delete a node</h3>
+  <p>Three ways: press <kbd>Backspace</kbd> when the node is empty; hover and click the <strong>✕</strong> button; or right-click → Delete.</p>
+
+  <div class="callout tip"><span class="icon">💡</span><div class="callout-body"><strong>Tip</strong>Deleting a node that has children will also delete all its children. Use undo (<kbd>Ctrl+Z</kbd>) to recover.</div></div>
+
+  <h3>Reorder nodes</h3>
+  <p>Hold <kbd>Alt</kbd> and press <kbd>↑</kbd> or <kbd>↓</kbd> to move a node up or down among its siblings.</p>
+
+  <h3>Paste multiple lines</h3>
+  <p>Copy text with multiple lines from anywhere and paste into a node. Each line becomes its own node. Indented lines become children automatically.</p>
+</section>
+
+<!-- ZOOM & NAV -->
+<section id="zoom">
+  <h2>Zoom & Navigation</h2>
+  <p>Zooming is how FlowList lets you focus on one part of your outline without distraction.</p>
+
+  <h3>Zoom into a node</h3>
+  <p>Click the <strong>●</strong> bullet next to any node. The view changes to show only that node and its children. The node's title appears at the top as a heading.</p>
+
+  <h3>Navigate with breadcrumbs</h3>
+  <p>The top bar shows your path: <strong>Home › Project › Task</strong>. Click any item in the breadcrumb to jump back to that level.</p>
+
+  <h3>Zoom out with Escape</h3>
+  <p>Press <kbd>Escape</kbd> to zoom out one level — equivalent to clicking the second-to-last breadcrumb.</p>
+
+  <h3>Text zoom (font size)</h3>
+  <p>Use the <strong>A−</strong> and <strong>A+</strong> buttons in the toolbar, or <kbd>Ctrl+−</kbd> / <kbd>Ctrl+=</kbd>, to make text smaller or larger.</p>
+
+  <h3>Collapse & expand</h3>
+  <p>Click the <strong>▾</strong> arrow next to any node that has children to collapse it. Click again to expand. Or press <kbd>Ctrl+.</kbd> while your cursor is in a node.</p>
+  <p>Use <strong>↕ All</strong> in the toolbar to collapse or expand everything at once.</p>
+</section>
+
+<!-- TAGS & MENTIONS -->
+<section id="tags">
+  <h2>Tags &amp; @Mentions</h2>
+  <p>Tags and mentions are typed directly inside any node's text. They appear as colored chips and are clickable for filtering.</p>
+
+  <h3>Creating a tag</h3>
+  <p>Type <code>#</code> followed by any word inside a node. Example: <code>Buy milk #shopping #errands</code></p>
+  <p>As you type, an autocomplete dropdown appears showing existing tags. Use <kbd>↑</kbd>/<kbd>↓</kbd> to navigate, <kbd>Enter</kbd> or <kbd>Tab</kbd> to insert.</p>
+
+  <h3>Creating a mention</h3>
+  <p>Type <code>@</code> followed by a name. Example: <code>Follow up with @alice about the proposal</code></p>
+  <p>Mentions work the same as tags — autocomplete shows previous mentions.</p>
+
+  <h3>Filtering by tag or mention</h3>
+  <p>Click any <span class="demo-chip">#tag</span> or <span class="demo-chip mention">@mention</span> chip to filter the outline to only show nodes containing that tag/mention.</p>
+  <p>Or click <strong>#Tags</strong> in the toolbar to open the tag panel — a full list of all tags and mentions used in your outline.</p>
+
+  <div class="callout info"><span class="icon">✅</span><div class="callout-body"><strong>How filtering works</strong>Filtering uses the search box. To clear it, click the ✕ inside the search box or delete the text.</div></div>
+</section>
+
+<!-- SEARCH -->
+<section id="search">
+  <h2>Search</h2>
+  <h3>Local search (visible nodes)</h3>
+  <p>Type in the search box in the top bar. Nodes that don't match are hidden. Matching text is highlighted in yellow. Click ✕ to clear.</p>
+
+  <h3>Global search (entire tree)</h3>
+  <p>Click the <strong>🔍 Search</strong> button in the toolbar, or press <kbd>Ctrl+F</kbd>. A modal opens that searches across <em>all</em> nodes in your entire outline — including zoomed-in levels you can't currently see.</p>
+  <p>Click any result to navigate directly to that node (zooming through the tree as needed).</p>
+</section>
+
+<!-- FORMATTING -->
+<section id="formatting">
+  <h2>Rich Text Formatting</h2>
+  <p>Select text inside any node to see the floating format bar.</p>
+
+  <table class="kbd-table">
+    <tr><th>Format</th><th>How to apply</th></tr>
+    <tr><td><strong>Bold</strong></td><td>Select text → click <strong>B</strong>, or <kbd>Ctrl+B</kbd></td></tr>
+    <tr><td><em>Italic</em></td><td>Select text → click <em>I</em>, or <kbd>Ctrl+I</kbd></td></tr>
+    <tr><td>Heading 1</td><td>Select text → click <strong>H1</strong></td></tr>
+    <tr><td>Heading 2</td><td>Select text → click <strong>H2</strong></td></tr>
+    <tr><td>Yellow highlight</td><td>Select text → click 🟡 swatch</td></tr>
+    <tr><td>Green highlight</td><td>Select text → click 🟢 swatch</td></tr>
+    <tr><td>Pink highlight</td><td>Select text → click 🩷 swatch</td></tr>
+    <tr><td>Link</td><td>Select text → click 🔗, or <kbd>Ctrl+K</kbd> → enter URL</td></tr>
+    <tr><td>Clear formatting</td><td>Select text → click ✕ in format bar</td></tr>
+  </table>
+
+  <div class="callout tip"><span class="icon">💡</span><div class="callout-body"><strong>Tip</strong>The format bar only appears when you have text selected. Click elsewhere to dismiss it.</div></div>
+</section>
+
+<!-- EMBEDS -->
+<section id="embeds">
+  <h2>Embeds</h2>
+  <p>Right-click any node → <strong>Insert embed</strong> to add rich content below a node.</p>
+
+  <h3>YouTube video</h3>
+  <ol class="steps">
+    <li><p>Right-click a node → Insert embed</p></li>
+    <li><p>Click the <strong>YouTube</strong> tab</p></li>
+    <li><p>Paste any YouTube URL (e.g. <code>https://youtube.com/watch?v=dQw4w9WgXcQ</code>)</p></li>
+    <li><p>Click <strong>Insert</strong> — an embedded player appears below the node</p></li>
+  </ol>
+
+  <h3>Image</h3>
+  <p>Same steps but use the <strong>Image URL</strong> tab. Paste a direct image URL ending in .jpg, .png, .gif, etc. Click the image to view fullscreen.</p>
+
+  <h3>Link</h3>
+  <p>Use the <strong>Link</strong> tab to add a clickable link below a node. It opens in a new tab.</p>
+
+  <div class="callout warn"><span class="icon">⚠️</span><div class="callout-body"><strong>YouTube not loading?</strong>Chrome's Content Security Policy may block some embeds. If the video doesn't appear, check the DevTools Console (F12) for CSP errors.</div></div>
+</section>
+
+<!-- DRAG & DROP -->
+<section id="drag">
+  <h2>Drag & Drop</h2>
+  <p>Hover any node to reveal the <strong>⠿</strong> drag handle on the left. Drag it to move the node.</p>
+
+  <table class="kbd-table">
+    <tr><th>Drop position</th><th>What happens</th></tr>
+    <tr><td>Top 30% of a node</td><td>Insert <strong>above</strong> that node (blue line at top)</td></tr>
+    <tr><td>Bottom 30% of a node</td><td>Insert <strong>below</strong> that node (blue line at bottom)</td></tr>
+    <tr><td>Middle of a node</td><td>Nest as <strong>child</strong> (blue outline around node)</td></tr>
+    <tr><td>Empty area at bottom</td><td>Move to <strong>end of list</strong></td></tr>
+  </table>
+</section>
+
+<!-- MULTI-SELECT -->
+<section id="multiselect">
+  <h2>Multi-Select</h2>
+  <p>You can select multiple nodes at once and delete them all together.</p>
+
+  <h3>How to multi-select</h3>
+  <ol class="steps">
+    <li><p>Click and drag on any empty area of the outline (not on a node's text)</p></li>
+    <li><p>A blue rectangle appears as you drag. All nodes it overlaps are selected (highlighted in blue)</p></li>
+    <li><p>Release the mouse. The selected count is shown in the status bar</p></li>
+  </ol>
+
+  <h3>Delete selected nodes</h3>
+  <p>With nodes selected, press <kbd>Delete</kbd> on your keyboard. All selected nodes (and their children) are deleted at once. Use <kbd>Ctrl+Z</kbd> to undo.</p>
+  <p>You can also right-click → <strong>Delete selected</strong>.</p>
+</section>
+
+<!-- UNDO/REDO -->
+<section id="undo">
+  <h2>Undo / Redo</h2>
+  <p>FlowList keeps a <strong>tree-level undo history</strong> — this means it can undo structural changes like deleting nodes, moving nodes, and nesting changes — not just text edits.</p>
+
+  <table class="kbd-table">
+    <tr><th>Action</th><th>Shortcut</th></tr>
+    <tr><td>Undo</td><td><kbd>Ctrl+Z</kbd></td></tr>
+    <tr><td>Redo</td><td><kbd>Ctrl+Y</kbd> or <kbd>Ctrl+Shift+Z</kbd></td></tr>
+  </table>
+
+  <div class="callout info"><span class="icon">ℹ️</span><div class="callout-body"><strong>How it works</strong>Up to 60 snapshots of your entire tree are kept in memory. Each significant action (add, delete, move, paste) creates a snapshot. Text editing within a node also triggers snapshots on a short delay.</div></div>
+</section>
+
+<!-- MIRRORS -->
+<section id="mirrors">
+  <h2>Mirror Nodes</h2>
+  <p>A mirror lets the same node appear in two (or more) places in your outline. Both mirrors show the original content and stay in sync.</p>
+
+  <h3>Creating a mirror</h3>
+  <ol class="steps">
+    <li><p>Right-click the node you want to mirror</p></li>
+    <li><p>Click <strong>⟲ Create mirror here</strong> — a mirror is inserted below the original</p></li>
+    <li><p>Drag the mirror to wherever you want it in the outline</p></li>
+  </ol>
+
+  <p>Mirrors are labeled with a small <code>⟲ mirror</code> badge. The content they display is always the original node's content.</p>
+
+  <div class="callout warn"><span class="icon">⚠️</span><div class="callout-body"><strong>Note</strong>Editing a mirror's text actually edits the original. Deleting a mirror just removes it from that location — the original node is unaffected.</div></div>
+</section>
+
+<!-- STARS -->
+<section id="stars">
+  <h2>Stars &amp; Bookmarks</h2>
+  <p>Star any node to bookmark it for quick access. Starred nodes get a gold bullet.</p>
+
+  <h3>Star a node</h3>
+  <p>Right-click any node → <strong>⭐ Toggle star</strong>. Click again to remove the star.</p>
+
+  <h3>View all starred nodes</h3>
+  <p>Click the <strong>⭐</strong> button in the toolbar. A panel slides in showing all starred items. Click any to jump directly to it (zooming into its location).</p>
+</section>
+
+<!-- DATES -->
+<section id="dates">
+  <h2>Date Stamps</h2>
+  <p>Every node automatically gets a <strong>created</strong> and <strong>updated</strong> timestamp. You can also set an optional <strong>due date</strong>.</p>
+
+  <h3>Set a due date</h3>
+  <p>Right-click a node → <strong>📅 Set due date</strong>. A date picker opens. Choose a date and click Set.</p>
+
+  <h3>Due date badges</h3>
+  <p>Nodes with a due date show a badge next to their text:</p>
+  <ul style="list-style:none;padding:0;margin:12px 0;">
+    <li style="padding:5px 0;">📅 <strong>Normal date</strong> — shown in grey</li>
+    <li style="padding:5px 0;">📅 <strong>Due today</strong> — shown in amber/orange</li>
+    <li style="padding:5px 0;">⚠ <strong>Overdue</strong> — shown in red</li>
+  </ul>
+  <p>Click any date badge to edit or clear the due date.</p>
+</section>
+
+<!-- COMPLETE -->
+<section id="complete">
+  <h2>Completed Items</h2>
+  <h3>Mark a node complete</h3>
+  <p>Right-click any node → <strong>✓ Toggle complete</strong>. The node text gets a strikethrough and dims.</p>
+
+  <h3>Hide completed items</h3>
+  <p>Click <strong>☑ Hide done</strong> in the toolbar to hide all completed nodes. Click again (<strong>☑ Show done</strong>) to bring them back.</p>
+</section>
+
+<!-- FOCUS MODE -->
+<section id="focus">
+  <h2>Focus Mode &amp; Print</h2>
+  <h3>Focus mode</h3>
+  <p>Click <strong>⊡ Focus</strong> in the toolbar (or press <kbd>Esc</kbd> to toggle off). This hides the toolbar, hint bar, and action buttons, leaving only your outline content. Ideal for distraction-free writing.</p>
+  <p>Press <kbd>Escape</kbd> to exit focus mode.</p>
+
+  <h3>Print</h3>
+  <p>Use your browser's <kbd>Ctrl+P</kbd> to print. The CSS automatically hides all UI elements so only the outline content prints cleanly.</p>
+</section>
+
+<!-- THEMES -->
+<section id="themes">
+  <h2>Themes</h2>
+  <p>Click <strong>⚙ Settings</strong> in the toolbar → <strong>Appearance</strong> tab.</p>
+
+  <table class="kbd-table">
+    <tr><th>Theme</th><th>Description</th></tr>
+    <tr><td>☀️ Light</td><td>Clean white background — default</td></tr>
+    <tr><td>🌙 Dark</td><td>Dark navy/blue tones — easy on the eyes at night</td></tr>
+    <tr><td>✨ Gold</td><td>Warm golden parchment style</td></tr>
+    <tr><td>🎨 Custom</td><td>Pick your own background, text, and accent colors</td></tr>
+  </table>
+
+  <h3>Custom theme</h3>
+  <ol class="steps">
+    <li><p>Click the 🎨 swatch</p></li>
+    <li><p>Three color pickers appear: Background, Text, Accent</p></li>
+    <li><p>Pick your colors — changes apply live as you pick</p></li>
+    <li><p>Click <strong>Save</strong> to persist</p></li>
+  </ol>
+
+  <div class="callout tip"><span class="icon">💡</span><div class="callout-body"><strong>Switching back to a preset</strong>Simply click any preset swatch (Light/Dark/Gold). This clears all custom overrides and applies the preset cleanly.</div></div>
+
+  <h3>Font size</h3>
+  <p>Use the slider in Settings → Appearance to set a base font size (12–22px). This is separate from the toolbar A+/A− zoom.</p>
+</section>
+
+<!-- IMPORT / EXPORT -->
+<section id="import-export">
+  <h2>Import / Export</h2>
+  <h3>Importing</h3>
+  <p>Click <strong>↑ Import</strong> in the toolbar. Three formats are supported:</p>
+  <ul style="margin:10px 0 10px 20px;">
+    <li style="margin-bottom:6px;"><strong>OPML</strong> — the standard WorkFlowy export format. File → Export → OPML in WorkFlowy, then import here.</li>
+    <li style="margin-bottom:6px;"><strong>Plain Text</strong> — paste any indented text. Each line is a node; indentation (spaces or tabs) creates nesting. Lines starting with <code>-</code>, <code>*</code>, or <code>•</code> are cleaned.</li>
+    <li style="margin-bottom:6px;"><strong>JSON</strong> — FlowList's own backup format. Import a previous export to restore or merge.</li>
+  </ul>
+
+  <h3>Exporting</h3>
+  <p>Click <strong>↓ Export</strong>. Four formats:</p>
+  <ul style="margin:10px 0 10px 20px;">
+    <li style="margin-bottom:6px;"><strong>OPML</strong> — works in WorkFlowy, OmniOutliner, iThoughts, etc.</li>
+    <li style="margin-bottom:6px;"><strong>Plain Text</strong> — indented bullet list, readable anywhere.</li>
+    <li style="margin-bottom:6px;"><strong>Markdown</strong> — headings and nested lists.</li>
+    <li style="margin-bottom:6px;"><strong>JSON</strong> — complete backup including all metadata (stars, dates, notes, embeds).</li>
+  </ul>
+  <p>Click <strong>Copy</strong> to copy to clipboard, or <strong>Download</strong> to save a file.</p>
+</section>
+
+<!-- SHORTCUTS -->
+<section id="shortcuts">
+  <h2>All Keyboard Shortcuts</h2>
+
+  <h3>Editing</h3>
+  <table class="kbd-table">
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Add new sibling node below</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Indent (make child of previous sibling)</td></tr>
+    <tr><td><kbd>Shift+Tab</kbd></td><td>Outdent (promote to parent's level)</td></tr>
+    <tr><td><kbd>Backspace</kbd> (empty node)</td><td>Delete the node</td></tr>
+    <tr><td><kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd></td><td>Move node up / down</td></tr>
+    <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move cursor to previous / next node</td></tr>
+  </table>
+
+  <h3>Navigation</h3>
+  <table class="kbd-table">
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl+.</kbd></td><td>Toggle collapse / expand current node</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Zoom out one level (or exit focus mode)</td></tr>
+    <tr><td><kbd>Ctrl+F</kbd></td><td>Global search across all nodes</td></tr>
+  </table>
+
+  <h3>Formatting</h3>
+  <table class="kbd-table">
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl+B</kbd></td><td>Bold selected text</td></tr>
+    <tr><td><kbd>Ctrl+I</kbd></td><td>Italic selected text</td></tr>
+    <tr><td><kbd>Ctrl+K</kbd></td><td>Insert link on selected text</td></tr>
+  </table>
+
+  <h3>History</h3>
+  <table class="kbd-table">
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo (tree-level)</td></tr>
+    <tr><td><kbd>Ctrl+Y</kbd> / <kbd>Ctrl+Shift+Z</kbd></td><td>Redo</td></tr>
+  </table>
+
+  <h3>View</h3>
+  <table class="kbd-table">
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl+=</kbd></td><td>Zoom text in</td></tr>
+    <tr><td><kbd>Ctrl+−</kbd></td><td>Zoom text out</td></tr>
+    <tr><td><kbd>Ctrl+P</kbd></td><td>Print (browser native)</td></tr>
+  </table>
+
+  <h3>Autocomplete</h3>
+  <table class="kbd-table">
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Navigate autocomplete suggestions</td></tr>
+    <tr><td><kbd>Enter</kbd> / <kbd>Tab</kbd></td><td>Insert selected suggestion</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Dismiss autocomplete</td></tr>
+  </table>
+</section>
+
+<!-- STORAGE -->
+<section id="storage">
+  <h2>Data &amp; Storage</h2>
+  <p>FlowList stores everything in <strong>Chrome's local extension storage</strong> (<code>chrome.storage.local</code>). Your data never leaves your computer.</p>
+
+  <h3>Backup your data</h3>
+  <p>Use <strong>↓ Export → JSON</strong> regularly to create a backup file. The JSON file contains everything: your full tree, stars, due dates, notes, and embeds.</p>
+
+  <h3>Restore a backup</h3>
+  <p>Click <strong>↑ Import → JSON</strong> and paste or open your backup file.</p>
+
+  <h3>Storage limits</h3>
+  <p>Chrome's local extension storage allows up to <strong>10 MB</strong> per extension. For a typical outline with text only, this is enough for hundreds of thousands of nodes.</p>
+
+  <div class="callout warn"><span class="icon">⚠️</span><div class="callout-body"><strong>Clearing Chrome data</strong>If you use Chrome's "Clear browsing data" and include "Cookies and site data," this may also clear extension storage. Export a JSON backup before doing this.</div></div>
+
+  <h3>Check storage in DevTools</h3>
+  <p>Open <kbd>F12</kbd> → Application → Storage → Extension Storage to inspect or manually edit your FlowList data.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.sidebar-link');
+function updateActive() {
+  let current = '';
+  sections.forEach(s => { if (s.getBoundingClientRect().top <= 80) current = s.id; });
+  links.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+  });
+}
+document.getElementById('content').addEventListener('scroll', updateActive);
+window.addEventListener('scroll', updateActive);
+</script>
+</body>
+</html>
